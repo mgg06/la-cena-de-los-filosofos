@@ -5,7 +5,7 @@ public class CenaFilosofos {
     private static final int RACIONES_POR_FILOSOFO = 3;
 
     // Java empieza a ejecutar el programa por este método
-    public static void main(String[] args) throws InterruptedException {
+    public static void main(String[] args) {
         // Primero creo los cinco palillos para poder compartirlos entre los vecinos
         Palillo[] palillos = new Palillo[NUMERO_FILOSOFOS];
         for (int i = 0; i < palillos.length; i++) {
@@ -32,9 +32,19 @@ public class CenaFilosofos {
             hilo.start();
         }
 
-        // Todos los hilos ya han arrancado y join solo hace que main espere al final
-        for (Thread hilo : hilos) {
-            hilo.join();
+        try {
+            // Todos los hilos ya han arrancado y join solo hace que main espere al final
+            for (Thread hilo : hilos) {
+                hilo.join();
+            }
+        } catch (InterruptedException e) {
+            // Si se interrumpe la espera principal, aviso también a los filósofos para que salgan
+            for (Thread hilo : hilos) {
+                hilo.interrupt();
+            }
+            Thread.currentThread().interrupt();
+            System.out.println("La cena se ha interrumpido");
+            return;
         }
 
         // Después de join puedo leer lo que escribió cada hilo en su propio contador
